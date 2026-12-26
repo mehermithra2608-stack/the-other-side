@@ -26,13 +26,38 @@ p{color:#c3d5de;line-height:1.6;font-size:14px}button{border:0;border-radius:10p
 <div id="start"><div id="panel"><div id="subtitle">A STORY OF TWO UNIVERSES</div><h1>THE OTHER SIDE</h1><p>You survived a spaceship crash on a coastal island in a universe you don't recognize. The city is quiet, the signal towers are active, and someone called Adrian Voss seems to know why you are here.</p><p><b>Find three clues. Locate Mira. Discover what happened to your ship.</b></p><p>Click and drag to look around. Use WASD to explore. This is an early chapter prototype; more story, characters and missions will arrive in later updates.</p><button id="enter">ENTER THE ISLAND</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8aa8b4);scene.fog=new THREE.FogExp2(0x7897a6,.009);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xcce8f2,0x35463d,1.8));
 const sun=new THREE.DirectionalLight(0xffd9b0,2.6);sun.position.set(-45,70,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const fill=new THREE.DirectionalLight(0x82b8d8,.8);fill.position.set(30,25,-35);scene.add(fill);
+
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+// Real, textured CC0 models from Poly Haven. Keep these asynchronous so the
+// playable scene starts immediately while higher-detail assets stream in.
+const gltfLoader=new GLTFLoader();
+const assetCredit=document.createElement('div');
+assetCredit.textContent='3D assets: Poly Haven (CC0)';
+assetCredit.style.cssText='position:fixed;bottom:8px;right:10px;color:#d8e5e8aa;font:10px system-ui;pointer-events:none;text-shadow:0 1px 3px #000';
+document.body.appendChild(assetCredit);
+function loadPolyModel(id, position, targetSize, rotation=0) {
+ const url='https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/'+id+'/'+id+'_1k.gltf';
+ gltfLoader.load(url, gltf=>{
+  const model=gltf.scene;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.needsUpdate=true;}}});
+  const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z);
+  if(!maxDim)return;
+  model.scale.setScalar(targetSize/maxDim);
+  model.rotation.y=rotation;
+  const scaledBox=new THREE.Box3().setFromObject(model);
+  model.position.set(position[0],position[1]-scaledBox.min.y,position[2]);
+  scene.add(model);
+ },undefined,err=>console.warn('Poly Haven asset unavailable:',id,err));
+}
+
 const mats={grass:mat(0x586f58),earth:mat(0x746b58),road:mat(0x303d43),stone:mat(0x727d7e),dark:mat(0x253943),roof:mat(0x39464a),wood:mat(0x755a43),glass:new THREE.MeshStandardMaterial({color:0x9ed7e2,emissive:0x34798c,emissiveIntensity:.35,roughness:.25}),leaf:mat(0x344e40),sand:mat(0xb2a07a)};
 function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const island=mesh(new THREE.CylinderGeometry(88,94,5,96),mats.grass,0,-2.7,0);const earth=mesh(new THREE.CylinderGeometry(90,96,2,96),mats.earth,0,-5.2,0);
@@ -135,7 +160,16 @@ for(const [x,z] of [[-8,12],[8,12],[-8,-16],[8,-16],[-34,-8],[34,-8]])lampPost(x
  vehicle(4,-24,0x7b4b36,-.12,false);
  vehicle(-39,12,0x3b5551,Math.PI/2,false);
  vehicle(51,42,0x5b5b55,-.65,true);
- // Rocks and tide-washed debris around the shore
+ // Stream real scanned props into the crash site and service alleys.
+loadPolyModel('Barrel_01',[-43,0,40],1.05,.2);
+loadPolyModel('Barrel_01',[-41,0,41],1.05,-.35);
+loadPolyModel('Barrel_01',[43,0,35],1.05,.7);
+loadPolyModel('old_tyre',[48,0,43],.78,Math.PI/2);
+loadPolyModel('old_tyre',[51,0,44],.78,Math.PI/2);
+loadPolyModel('old_tyre',[45,0,49],.78,Math.PI/2);
+loadPolyModel('old_military_crate',[40,0,38],1.35,-.4);
+loadPolyModel('old_military_crate',[42,0,40],1.35,.2);
+// Rocks and tide-washed debris around the shore
  for(let i=0;i<75;i++){const a=i*.83,r=79+(i%4)*1.4;const rock=mesh(new THREE.DodecahedronGeometry(.45+(i%5)*.13,0),mat(i%2?0x646b68:0x827d70,.98),Math.cos(a)*r,.12,Math.sin(a)*r);rock.scale.set(1.4,.7,1);}
 
 // lighthouse
