@@ -223,6 +223,7 @@ const miraMarker=mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshBasicMateri
  const adrian=person(0x202a32,0x252b30,0xc49a7d,{hair:0x554333}); adrian.position.set(55,0,8); scene.add(adrian);
 // Swap primitive placeholder people for real textured human GLBs when available.
 // Keep the procedural characters visible as a fallback if a model request fails.
+const humanMixers=[];
 function loadHumanModel(url,target,height=1.82,rotation=Math.PI){
  gltfLoader.load(url,gltf=>{
   const model=gltf.scene;
@@ -235,7 +236,14 @@ function loadHumanModel(url,target,height=1.82,rotation=Math.PI){
   model.position.set(-center.x,-bounds.min.y,-center.z);
   target.children.forEach(child=>child.visible=false);
   target.add(model);
-  console.info('Loaded realistic human:',url);
+  // Play an embedded walk/idle clip automatically when an asset includes one.
+  if(gltf.animations&&gltf.animations.length){
+   const mixer=new THREE.AnimationMixer(model);
+   const clip=gltf.animations.find(a=>/idle|walk|locomotion/i.test(a.name))||gltf.animations[0];
+   mixer.clipAction(clip).play();humanMixers.push(mixer);
+  }
+  model.userData.motionRoot=true;
+  console.info('Loaded realistic human:',url,'animations:',gltf.animations?.length||0);
  },undefined,error=>console.warn('Human model unavailable; using fallback:',url,error));
 }
 loadHumanModel('https://mint.gg/free-3d-models/download/realistic-man.glb',player,1.82,Math.PI);
@@ -261,7 +269,15 @@ addEventListener('mousemove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;pitch=Math
 document.querySelector('#enter').onclick=()=>{document.querySelector('#start').style.display='none';started=true;toast('Explore the district. Mira is waiting near the central road.');renderer.domElement.focus();};
 function blocked(x,z){return colliders.some(c=>Math.abs(x-c.x)<c.w/2+.65&&Math.abs(z-c.z)<c.d/2+.65);}
 const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
-if(started){const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)v.add(f);if(keys.KeyS||keys.ArrowDown)v.sub(f);if(keys.KeyD||keys.ArrowRight)v.add(r);if(keys.KeyA||keys.ArrowLeft)v.sub(r);if(v.lengthSq()){v.normalize().multiplyScalar((keys.ShiftLeft||keys.ShiftRight?12:7)*dt);const nx=player.position.x+v.x,nz=player.position.z+v.z;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;player.rotation.y=yaw;}}
+let playerMoving=false;
+if(started){const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)v.add(f);if(keys.KeyS||keys.ArrowDown)v.sub(f);if(keys.KeyD||keys.ArrowRight)v.add(r);if(keys.KeyA||keys.ArrowLeft)v.sub(r);if(v.lengthSq()){playerMoving=true;v.normalize().multiplyScalar((keys.ShiftLeft||keys.ShiftRight?12:7)*dt);const nx=player.position.x+v.x,nz=player.position.z+v.z;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;player.rotation.y=yaw;}}
+// Subtle body motion prevents imported static meshes from feeling completely frozen.
+// Embedded GLB clips, when present, are advanced separately below.
+const walkPhase=clock.elapsedTime*(keys.ShiftLeft||keys.ShiftRight?13:9);
+player.position.y=playerMoving?Math.abs(Math.sin(walkPhase))*.065:Math.sin(clock.elapsedTime*1.8)*.012;
+player.rotation.z=playerMoving?Math.sin(walkPhase)*.025:0;
+for(const [actor,phase] of [[mira,0],[theo,1.7],[silas,3.1],[adrian,4.4]]){actor.position.y=Math.sin(clock.elapsedTime*1.35+phase)*.012;}
+for(const mixer of humanMixers)mixer.update(dt);
 const target=player.position.clone().add(new THREE.Vector3(0,2.4,0));const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));const camPos=target.clone().addScaledVector(dir,-7.8);camera.position.lerp(camPos,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(dir,3.2));
 for(const p of pickups){if(!p.taken){p.g.rotation.y+=dt*.65;p.g.position.y=.7+Math.sin(clock.elapsedTime*2+p.g.position.x)*.08;}}
 miraMarker.rotation.y+=dt*1.2;miraMarker.position.y=2.8+Math.sin(clock.elapsedTime*2)*.18;
