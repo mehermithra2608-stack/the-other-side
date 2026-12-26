@@ -19,11 +19,11 @@ p{color:#c3d5de;line-height:1.6;font-size:14px}button{border:0;border-radius:10p
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand">THE OTHER SIDE</div><div>HEALTH <b id="health">100</b></div><div>MEDKITS <b id="kits">0</b></div><div>CLUES <b id="clues">0 / 3</b></div></div>
+<div id="hud"><div id="brand">THE OTHER SIDE</div><div>JOHN · HEALTH <b id="health">100</b></div><div>MEDKITS <b id="kits">0</b></div><div>CLUES <b id="clues">0 / 3</b></div></div>
 <div id="objective"><b>YOUR OBJECTIVE</b><br><span id="objectiveText">Explore the coastal district. Find the three signal clues and speak with Mira.</span></div>
 <div id="toast"></div><div id="cross"></div>
 <div id="hint">WASD move · Mouse drag to look · E interact · H use medkit · Shift sprint</div>
-<div id="start"><div id="panel"><div id="subtitle">A STORY OF TWO UNIVERSES</div><h1>THE OTHER SIDE</h1><p>You survived a spaceship crash on a coastal island in a universe you don't recognize. The city is quiet, the signal towers are active, and someone called Adrian Voss seems to know why you are here.</p><p><b>Find three clues. Locate Mira. Discover what happened to your ship.</b></p><p>Click and drag to look around. Use WASD to explore. This is an early chapter prototype; more story, characters and missions will arrive in later updates.</p><button id="enter">ENTER THE ISLAND</button></div></div>
+<div id="start"><div id="panel"><div id="subtitle">A STORY OF TWO UNIVERSES</div><h1>THE OTHER SIDE</h1><p>John survived a spaceship crash on a coastal island in a universe he doesn't recognize. The city is quiet, the signal towers are active, and someone called Adrian Voss seems to know why you are here.</p><p><b>Find three clues. Locate Mira. Discover what happened to your ship.</b></p><p>Click and drag to look around. Use WASD to explore. This is an early chapter prototype; more story, characters and missions will arrive in later updates.</p><button id="enter">ENTER THE ISLAND</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -190,13 +190,14 @@ const wreck=new THREE.Group();wreck.position.set(47,0,47);wreck.rotation.y=-.6;s
 // Player and NPC character rigs
 function person(shirt,pants,skin,style={}) {
  const g=new THREE.Group(), shirtM=mat(shirt,.86), pantsM=mat(pants,.9), skinM=mat(skin,.82), hairM=mat(style.hair??0x49372b,.95), bootM=mat(0x20272a);
- const torso=mesh(new THREE.CapsuleGeometry(.34,.68,8,16),shirtM,0,1.22,0,g); torso.scale.set(1.08,1,.82);
+ const torso=mesh(new THREE.CapsuleGeometry(style.slim?.27:.34,style.slim?.62:.68,8,16),shirtM,0,1.22,0,g); torso.scale.set(style.muscular?1.2:style.slim?.92:1.08,1,style.slim?.76:.82);
+ if(style.muscular){for(const side of [-1,1]){const pec=mesh(new THREE.SphereGeometry(.235,18,14),shirtM,side*.19,1.48,.205,g);pec.scale.set(1,.68,.58);mesh(new THREE.SphereGeometry(.145,16,12),shirtM,side*.46,1.27,.01,g).scale.set(1.05,1.35,1);mesh(new THREE.SphereGeometry(.2,16,12),shirtM,side*.35,1.52,0,g).scale.set(1.08,.88,.95);}}
  mesh(new THREE.CylinderGeometry(.105,.12,.2,12),skinM,0,1.79,0,g);
  for(const side of [-1,1]){
-  const shoulder=mesh(new THREE.SphereGeometry(.19,16,12),shirtM,side*.34,1.52,0,g); shoulder.scale.set(1,.9,.95);
-  const arm=mesh(new THREE.CapsuleGeometry(.105,.52,7,12),shirtM,side*.43,1.16,.015,g); arm.rotation.z=side*-.06;
+  const shoulder=mesh(new THREE.SphereGeometry(style.muscular?.23:style.slim?.145:.19,16,12),shirtM,side*(style.slim?.29:.34),1.52,0,g); shoulder.scale.set(1,.9,.95);
+  const arm=mesh(new THREE.CapsuleGeometry(style.muscular?.14:style.slim?.075:.105,.52,7,12),shirtM,side*(style.slim?.37:.43),1.16,.015,g); arm.rotation.z=side*-.06;
   mesh(new THREE.SphereGeometry(.085,12,10),skinM,side*.44,.83,.025,g);
-  mesh(new THREE.CapsuleGeometry(.145,.62,8,12),pantsM,side*.18,.47,0,g);
+  mesh(new THREE.CapsuleGeometry(style.slim?.115:.145,.62,8,12),pantsM,side*.18,.47,0,g);
   mesh(new THREE.BoxGeometry(.27,.15,.42),bootM,side*.18,.09,.1,g);
  }
  const head=mesh(new THREE.SphereGeometry(.255,24,20),skinM,0,2.06,.02,g); head.scale.set(.88,1.15,.9);
@@ -215,8 +216,8 @@ function person(shirt,pants,skin,style={}) {
  if(style.backpack){mesh(new THREE.BoxGeometry(.46,.56,.22),mat(0x303d39),0,1.4,-.29,g);mesh(new THREE.BoxGeometry(.5,.08,.23),mat(0x53604e),0,1.67,-.29,g);}
  return g;
 }
-const player=person(0x405c6a,0x343d3c,0xb98b6d,{hair:0x98734e,stubble:true,beard:0x745b43,backpack:true});player.position.set(0,0,39);scene.add(player);
-const mira=person(0x527c69,0x303d3a,0xc18f72,{hair:0x30251f});mira.position.set(8,0,-8);scene.add(mira);
+const player=person(0x405c6a,0x343d3c,0xb98b6d,{hair:0x98734e,stubble:true,beard:0x745b43,backpack:true,muscular:true});player.position.set(0,0,39);scene.add(player);
+const mira=person(0x527c69,0x303d3a,0xf0d2bd,{hair:0xd9ad55,slim:true});mira.position.set(8,0,-8);scene.add(mira);
 const miraMarker=mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshBasicMaterial({color:0x73e3ff}),8,3,-8);
  const theo=person(0x6b5140,0x30383a,0xb98263,{hair:0x30251f,stubble:true,beard:0x342820}); theo.position.set(-9,0,-8); scene.add(theo);
  const silas=person(0x252d34,0x20272d,0xb98a70,{hair:0x211d1b,stubble:true,beard:0x211d1b}); silas.position.set(0,0,-43); scene.add(silas);
@@ -246,8 +247,8 @@ function loadHumanModel(url,target,height=1.82,rotation=Math.PI){
   console.info('Loaded realistic human:',url,'animations:',gltf.animations?.length||0);
  },undefined,error=>console.warn('Human model unavailable; using fallback:',url,error));
 }
-loadHumanModel('https://mint.gg/free-3d-models/download/realistic-man.glb',player,1.82,Math.PI);
-loadHumanModel('https://mint.gg/free-3d-models/download/realistic-female-character.glb',mira,1.72,Math.PI);
+// John keeps the custom athletic build until a matching muscular rigged model is integrated.
+// Mira keeps her custom slim silhouette, fair skin tone and blonde hair.
 loadHumanModel('https://mint.gg/free-3d-models/download/realistic-male-character.glb',theo,1.82,Math.PI);
 loadHumanModel('https://mint.gg/free-3d-models/download/realistic-old-man.glb',silas,1.78,Math.PI);
 loadHumanModel('https://mint.gg/free-3d-models/download/realistic-male-character.glb',adrian,1.82,Math.PI);
