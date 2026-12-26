@@ -30,11 +30,11 @@ p{color:#c3d5de;line-height:1.6;font-size:14px}button{border:0;border-radius:10p
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8aa8b4);scene.fog=new THREE.FogExp2(0x7897a6,.009);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8aa8b4);scene.fog=new THREE.FogExp2(0x7897a6,.0075);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xcce8f2,0x35463d,1.8));
-const sun=new THREE.DirectionalLight(0xffd9b0,2.6);sun.position.set(-45,70,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcce8f2,0x35463d,1.45));
+const sun=new THREE.DirectionalLight(0xffdfbf,2.25);sun.position.set(-45,70,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const fill=new THREE.DirectionalLight(0x82b8d8,.8);fill.position.set(30,25,-35);scene.add(fill);
 
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -202,30 +202,52 @@ const wreck=new THREE.Group();wreck.position.set(47,0,47);wreck.rotation.y=-.6;s
 // Player and NPC character rigs
 function person(shirt,pants,skin,style={}) {
  const g=new THREE.Group();
- const shirtM=new THREE.MeshStandardMaterial({color:shirt,roughness:.97,metalness:0}),pantsM=new THREE.MeshStandardMaterial({color:pants,roughness:.99,metalness:0}),skinM=new THREE.MeshStandardMaterial({color:skin,roughness:.93,metalness:0}),hairM=new THREE.MeshStandardMaterial({color:style.hair??0x49372b,roughness:1}),bootM=new THREE.MeshStandardMaterial({color:0x20272a,roughness:.98});
- const torso=mesh(new THREE.CapsuleGeometry(style.slim?.25:.3,style.slim?.58:.62,8,16),shirtM,0,1.22,0,g);torso.scale.set(style.muscular?1.12:1,1,style.slim?.84:.92);
- mesh(new THREE.CylinderGeometry(.105,.12,.18,12),skinM,0,1.7,0,g);
+ const makeMat=(color,roughness=.88,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ const shirtM=makeMat(shirt,.94), pantsM=makeMat(pants,.97), skinM=makeMat(skin,.86), hairM=makeMat(style.hair??0x49372b,.96), bootM=makeMat(0x20272a,.9), seamM=makeMat(0x17252a,.98);
+ const limbMat=makeMat(shirt,.95), skinDetail=makeMat(skin,.88);
+ function part(geo,material,x,y,z,parent=g){return mesh(geo,material,x,y,z,parent);}
+ // A shaped torso and pelvis replace the stacked capsule/sphere silhouette.
+ const torsoProfile=[new THREE.Vector2(.205,-.48),new THREE.Vector2(.255,-.36),new THREE.Vector2(.285,-.12),new THREE.Vector2(.34,.18),new THREE.Vector2(.315,.34),new THREE.Vector2(.22,.48),new THREE.Vector2(.16,.51)];
+ const torso=part(new THREE.LatheGeometry(torsoProfile,20),shirtM,0,1.22,0);torso.scale.set(style.muscular?1.1:1,1,style.slim?.88:1);
+ part(new THREE.CylinderGeometry(.19,.23,.2,16),pantsM,0,.79,0);
+ // Collar, shoulder seams, belt and restrained clothing panels add readable material detail.
+ part(new THREE.CylinderGeometry(.145,.17,.12,16),seamM,0,1.68,0);
+ part(new THREE.BoxGeometry(.46,.07,.045),makeMat(0x26383a,.95),0,.91,.285);
+ part(new THREE.BoxGeometry(.12,.14,.035),makeMat(0x8c9a91,.8),.12,1.13,.302);
  const limbs={arms:[],legs:[]};
  for(const side of [-1,1]){
-  mesh(new THREE.SphereGeometry(style.slim?.12:.15,16,12),shirtM,side*.3,1.47,0,g);
-  const arm=new THREE.Group();arm.position.set(side*.33,1.42,0);g.add(arm);
-  mesh(new THREE.CapsuleGeometry(style.slim?.068:.085,.46,7,12),shirtM,0,-.27,0,arm);
-  mesh(new THREE.SphereGeometry(.068,12,10),skinM,0,-.53,.01,arm);limbs.arms.push(arm);
-  const leg=new THREE.Group();leg.position.set(side*.15,.88,0);g.add(leg);
-  mesh(new THREE.CapsuleGeometry(style.slim?.10:.12,.54,8,12),pantsM,0,-.29,0,leg);
-  mesh(new THREE.BoxGeometry(.23,.13,.38),bootM,0,-.62,.08,leg);limbs.legs.push(leg);
+  const shoulder=new THREE.Group();shoulder.position.set(side*(style.muscular?.34:.3),1.48,0);g.add(shoulder);
+  part(new THREE.SphereGeometry(.145,16,12),shirtM,0,0,0,shoulder).scale.set(1,.88,.95);
+  part(new THREE.CylinderGeometry(.105,.085,.39,12),limbMat,0,-.27,0,shoulder);
+  const elbow=new THREE.Group();elbow.position.set(0,-.48,0);shoulder.add(elbow);
+  part(new THREE.SphereGeometry(.078,12,10),skinDetail,0,0,0,elbow);
+  part(new THREE.CylinderGeometry(.078,.062,.34,12),skinDetail,0,-.19,0,elbow);
+  part(new THREE.SphereGeometry(.075,12,10),skinDetail,0,-.39,.015,elbow).scale.set(.9,1.15,.7);
+  shoulder.userData.elbow=elbow;limbs.arms.push(shoulder);
+  const hip=new THREE.Group();hip.position.set(side*.145,.78,0);g.add(hip);
+  part(new THREE.CylinderGeometry(.125,.105,.42,12),pantsM,0,-.22,0,hip);
+  const knee=new THREE.Group();knee.position.set(0,-.44,0);hip.add(knee);
+  part(new THREE.SphereGeometry(.085,12,10),pantsM,0,0,0,knee);
+  part(new THREE.CylinderGeometry(.085,.07,.39,12),pantsM,0,-.2,0,knee);
+  part(new THREE.BoxGeometry(.22,.13,.39),bootM,0,-.43,.085,knee);
+  hip.userData.knee=knee;limbs.legs.push(hip);
  }
- const head=mesh(new THREE.SphereGeometry(.22,24,20),skinM,0,2,.015,g);head.scale.set(.91,1.08,.94);
- mesh(new THREE.SphereGeometry(.15,20,16),skinM,0,1.9,.06,g).scale.set(.92,.58,.82);
+ // Neck and softly elongated head; facial features are inset rather than toy-like protrusions.
+ part(new THREE.CylinderGeometry(.095,.115,.2,16),skinM,0,1.73,0);
+ const head=part(new THREE.SphereGeometry(1,28,24),skinM,0,2.03,.015);head.scale.set(.175,.235,.16);
+ part(new THREE.SphereGeometry(.105,18,14),skinM,0,1.94,.105).scale.set(1,.58,.72);
  for(const side of [-1,1]){
-  mesh(new THREE.SphereGeometry(.04,12,10),skinM,side*.21,1.99,.005,g).scale.set(.55,1,.65);
-  mesh(new THREE.SphereGeometry(.025,12,10),new THREE.MeshStandardMaterial({color:0xe8e5df,roughness:1}),side*.085,2.035,.2,g).scale.set(1,.7,.4);
-  mesh(new THREE.SphereGeometry(.011,10,8),new THREE.MeshStandardMaterial({color:0x52636b,roughness:1}),side*.085,2.035,.215,g);
+  part(new THREE.SphereGeometry(.032,12,10),skinM,side*.17,2.02,.005).scale.set(.6,1,.65);
+  part(new THREE.SphereGeometry(.022,12,10),makeMat(0xe8e5df,1),side*.064,2.055,.153).scale.set(1,.7,.35);
+  part(new THREE.SphereGeometry(.009,10,8),makeMat(0x39464b,1),side*.064,2.055,.166);
+  const brow=part(new THREE.CapsuleGeometry(.012,.075,3,8),hairM,side*.064,2.09,.15);brow.rotation.z=side*-.08;
  }
- mesh(new THREE.ConeGeometry(.03,.09,8),skinM,0,1.99,.22,g);
- const cap=mesh(new THREE.SphereGeometry(.23,20,16,0,Math.PI*2,0,Math.PI*.52),hairM,0,2.1,.005,g);cap.scale.set(1,.82,1);
- if(style.stubble)mesh(new THREE.SphereGeometry(.16,16,12,0,Math.PI*2,.9,.8),new THREE.MeshStandardMaterial({color:style.beard??0x554338,roughness:1}),0,1.9,.02,g).scale.set(1,.45,.9);
- if(style.backpack){mesh(new THREE.BoxGeometry(.4,.5,.18),new THREE.MeshStandardMaterial({color:0x303d39,roughness:1}),0,1.35,-.26,g);}
+ part(new THREE.ConeGeometry(.023,.075,8),skinM,0,2.005,.17).rotation.x=-.18;
+ const hair=part(new THREE.SphereGeometry(1,22,16,0,Math.PI*2,0,Math.PI*.55),hairM,0,2.15,.005);hair.scale.set(.18,.105,.17);
+ // Hairline and side locks avoid the smooth helmet silhouette.
+ for(const side of [-1,1])part(new THREE.BoxGeometry(.045,.12,.13),hairM,side*.145,2.09,-.005);
+ if(style.stubble){const beard=part(new THREE.SphereGeometry(1,18,12,0,Math.PI*2,.15,.65),makeMat(style.beard??0x554338,1),0,1.91,.075);beard.scale.set(.13,.075,.105);}
+ if(style.backpack){part(new THREE.BoxGeometry(.34,.48,.17),makeMat(0x303d39,.98),0,1.34,-.22);part(new THREE.BoxGeometry(.12,.4,.035),makeMat(0x71806f,.98),-.1,1.34,-.315);}
  g.userData.limbs=limbs;return g;
 }
 const player=person(0x405c6a,0x343d3c,0xb98b6d,{hair:0x98734e,stubble:true,beard:0x745b43,backpack:true,muscular:true});player.position.set(0,0,39);scene.add(player);
@@ -234,37 +256,8 @@ const miraMarker=mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshBasicMateri
  const theo=person(0x6b5140,0x30383a,0xb98263,{hair:0x30251f,stubble:true,beard:0x342820}); theo.position.set(-9,0,-8); scene.add(theo);
  const silas=person(0x252d34,0x20272d,0xb98a70,{hair:0x211d1b,stubble:true,beard:0x211d1b}); silas.position.set(0,0,-43); scene.add(silas);
  const adrian=person(0x202a32,0x252b30,0xc49a7d,{hair:0x554333}); adrian.position.set(55,0,8); scene.add(adrian);
-// Swap primitive placeholder people for real textured human GLBs when available.
-// Keep the procedural characters visible as a fallback if a model request fails.
+// Character models remain local procedural rigs until verified, CORS-safe animated assets are integrated.
 const humanMixers=[];
-function loadHumanModel(url,target,height=1.82,rotation=Math.PI){
- gltfLoader.load(url,gltf=>{
-  const model=gltf.scene;
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  const initial=new THREE.Box3().setFromObject(model), size=initial.getSize(new THREE.Vector3());
-  if(!size.y){console.warn('Empty human model:',url);return;}
-  model.scale.setScalar(height/size.y);
-  model.rotation.y=rotation;
-  const bounds=new THREE.Box3().setFromObject(model), center=bounds.getCenter(new THREE.Vector3());
-  model.position.set(-center.x,-bounds.min.y,-center.z);
-  target.children.forEach(child=>child.visible=false);
-  target.add(model);
-  // Play an embedded walk/idle clip automatically when an asset includes one.
-  if(gltf.animations&&gltf.animations.length){
-   const mixer=new THREE.AnimationMixer(model);
-   const clip=gltf.animations.find(a=>/idle|walk|locomotion/i.test(a.name))||gltf.animations[0];
-   mixer.clipAction(clip).play();humanMixers.push(mixer);
-  }
-  model.userData.motionRoot=true;
-  console.info('Loaded realistic human:',url,'animations:',gltf.animations?.length||0);
- },undefined,error=>console.warn('Human model unavailable; using fallback:',url,error));
-}
-// John keeps the custom athletic build until a matching muscular rigged model is integrated.
-// Mira keeps her custom slim silhouette, fair skin tone and blonde hair.
-loadHumanModel('https://mint.gg/free-3d-models/download/realistic-male-character.glb',theo,1.82,Math.PI);
-loadHumanModel('https://mint.gg/free-3d-models/download/realistic-old-man.glb',silas,1.78,Math.PI);
-loadHumanModel('https://mint.gg/free-3d-models/download/realistic-male-character.glb',adrian,1.82,Math.PI);
-
  const storyNPCs=[{model:theo,x:-9,z:-8,line:'Theo: I found a trace from the wreck. Voss has people watching the lighthouse.'},{model:silas,x:0,z:-43,line:'Silas: You should not be here. Mr. Voss wants the signal undisturbed.'},{model:adrian,x:55,z:8,line:'Adrian Voss: Your arrival changes the value of everything on this island.'}]; 
 const pickups=[];
 function pickup(x,z,type){const g=new THREE.Group();g.position.set(x,.7,z);scene.add(g);if(type==='medkit'){mesh(new THREE.BoxGeometry(.9,.55,.65),mat(0xd7e6df),0,0,0,g);mesh(new THREE.BoxGeometry(.22,.62,.08),mat(0x3ebc82),0,0,0.36,g);mesh(new THREE.BoxGeometry(.62,.2,.08),mat(0x3ebc82),0,0,.36,g);}else{mesh(new THREE.OctahedronGeometry(.52),new THREE.MeshStandardMaterial({color:0xffd477,emissive:0x8a5010,emissiveIntensity:.7}),0,0,0,g);mesh(new THREE.TorusGeometry(.7,.035,8,24),mat(0xffdc91),0,0,0,g).rotation.x=Math.PI/2;}pickups.push({g,type,taken:false});}
@@ -290,7 +283,7 @@ if(started||window.__gameStarted){started=true;const f=new THREE.Vector3(-Math.s
 // Embedded GLB clips, when present, are advanced separately below.
 const walkPhase=clock.elapsedTime*(keys.ShiftLeft||keys.ShiftRight?13:9);
 player.position.y=playerMoving?Math.abs(Math.sin(walkPhase))*.065:Math.sin(clock.elapsedTime*1.8)*.012;
-player.rotation.z=playerMoving?Math.sin(walkPhase)*.012:0;const joints=player.userData.limbs;if(joints){const swing=playerMoving?Math.sin(walkPhase)*.48:0;joints.legs[0].rotation.x=swing;joints.legs[1].rotation.x=-swing;joints.arms[0].rotation.x=-swing*.7;joints.arms[1].rotation.x=swing*.7;}
+player.rotation.z=playerMoving?Math.sin(walkPhase)*.012:0;const joints=player.userData.limbs;if(joints){const swing=playerMoving?Math.sin(walkPhase)*.58:0;joints.legs[0].rotation.x=swing;joints.legs[1].rotation.x=-swing;joints.legs[0].userData.knee.rotation.x=playerMoving?Math.max(0,Math.sin(walkPhase+Math.PI/2))*.42:0;joints.legs[1].userData.knee.rotation.x=playerMoving?Math.max(0,Math.sin(walkPhase+Math.PI/2+Math.PI))*.42:0;joints.arms[0].rotation.x=-swing*.62;joints.arms[1].rotation.x=swing*.62;joints.arms[0].userData.elbow.rotation.x=-.12-Math.max(0,swing)*.28;joints.arms[1].userData.elbow.rotation.x=-.12-Math.max(0,-swing)*.28;}
 for(const [actor,phase] of [[mira,0],[theo,1.7],[silas,3.1],[adrian,4.4]]){actor.position.y=Math.sin(clock.elapsedTime*1.35+phase)*.012;}
 for(const mixer of humanMixers)mixer.update(dt);
 const target=player.position.clone().add(new THREE.Vector3(0,2.4,0));const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));const camPos=target.clone().addScaledVector(dir,-7.8);camera.position.lerp(camPos,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(dir,3.2));
