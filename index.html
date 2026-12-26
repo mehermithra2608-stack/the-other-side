@@ -23,10 +23,13 @@ p{color:#c3d5de;line-height:1.6;font-size:14px}button{border:0;border-radius:10p
 <div id="objective"><b>YOUR OBJECTIVE</b><br><span id="objectiveText">Explore the coastal district. Find the three signal clues and speak with Mira.</span></div>
 <div id="toast"></div><div id="cross"></div>
 <div id="hint">WASD move · Mouse drag to look · E interact · H use medkit · Shift sprint</div>
-<div id="start"><div id="panel"><div id="subtitle">A STORY OF TWO UNIVERSES</div><h1>THE OTHER SIDE</h1><p>John survived a spaceship crash on a coastal island in a universe he doesn't recognize. The city is quiet, the signal towers are active, and someone called Adrian Voss seems to know why you are here.</p><p><b>Find three clues. Locate Mira. Discover what happened to your ship.</b></p><p>Click and drag to look around. Use WASD to explore. This is an early chapter prototype; more story, characters and missions will arrive in later updates.</p><button id="enter" onclick="window.__gameStarted=true;document.getElementById('start').style.display='none'">ENTER THE ISLAND</button></div></div>
+<div id="start"><div id="panel"><div id="subtitle">A STORY OF TWO UNIVERSES</div><h1>THE OTHER SIDE</h1><p>John survived a spaceship crash on a coastal island in a universe he doesn't recognize. The city is quiet, the signal towers are active, and someone called Adrian Voss seems to know why you are here.</p><p><b>Find three clues. Locate Mira. Discover what happened to your ship.</b></p><p>Click and drag to look around. Use WASD to explore. This is an early chapter prototype; more story, characters and missions will arrive in later updates.</p><button id="enter">ENTER THE ISLAND</button></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8aa8b4);scene.fog=new THREE.FogExp2(0x7897a6,.009);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
