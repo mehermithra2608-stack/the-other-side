@@ -49,12 +49,16 @@ function loadPolyModel(id, position, targetSize, rotation=0) {
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.needsUpdate=true;}}});
   const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3());
   const maxDim=Math.max(size.x,size.y,size.z);
-  if(!maxDim)return;
+  if(!maxDim){console.warn('Empty Poly Haven model:',id);return;}
   model.scale.setScalar(targetSize/maxDim);
   model.rotation.y=rotation;
+  // Recalculate bounds after scale/rotation, then center the imported origin
+  // on the requested world position and place its lowest point on the ground.
   const scaledBox=new THREE.Box3().setFromObject(model);
-  model.position.set(position[0],position[1]-scaledBox.min.y,position[2]);
+  const center=scaledBox.getCenter(new THREE.Vector3());
+  model.position.set(position[0]-center.x,position[1]-scaledBox.min.y,position[2]-center.z);
   scene.add(model);
+  console.info('Loaded Poly Haven model:',id);
  },undefined,err=>console.warn('Poly Haven asset unavailable:',id,err));
 }
 
