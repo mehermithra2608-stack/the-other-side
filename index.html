@@ -64,18 +64,48 @@ const tower=new THREE.Group();tower.position.set(-3,0,-58);scene.add(tower);mesh
 // crashed ship silhouette near beach
 const wreck=new THREE.Group();wreck.position.set(47,0,47);wreck.rotation.y=-.6;scene.add(wreck);mesh(new THREE.CapsuleGeometry(2.1,10,6,12),mat(0x4a5c64,.5,.4),0,2,0,wreck).rotation.z=Math.PI/2;mesh(new THREE.BoxGeometry(1,7,.45),mat(0x72848a,.4,.4),0,2,0,wreck).rotation.z=.25;for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(.6,2,8),mat(0x9b7652),-4+i*4,.8,1.4,wreck);
 // Player and NPC character rigs
-function person(shirt,pants,skin){const g=new THREE.Group();const shirtM=mat(shirt),pantsM=mat(pants),skinM=mat(skin),boot=mat(0x222a2d);mesh(new THREE.CapsuleGeometry(.36,.65,5,10),shirtM,0,1.25,0,g);mesh(new THREE.SphereGeometry(.25,16,12),skinM,0,2.05,0,g);mesh(new THREE.BoxGeometry(.52,.26,.48),mat(0x303d39),0,1.48,-.28,g);for(const x of [-.19,.19]){mesh(new THREE.CapsuleGeometry(.14,.62,4,8),pantsM,x,.48,0,g);mesh(new THREE.BoxGeometry(.28,.16,.45),boot,x,.12,.12,g);}for(const x of [-.48,.48])mesh(new THREE.CapsuleGeometry(.12,.56,4,8),shirtM,x,1.27,0,g);return g;}
-const player=person(0x405c6a,0x343d3c,0xb98b6d);player.position.set(0,0,39);scene.add(player);
-const mira=person(0x527c69,0x303d3a,0xc18f72);mira.position.set(8,0,-8);scene.add(mira);
-const miraMarker=mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshBasicMaterial({color:0x73e3ff}),8,3,-8); 
+function person(shirt,pants,skin,style={}) {
+ const g=new THREE.Group(), shirtM=mat(shirt,.86), pantsM=mat(pants,.9), skinM=mat(skin,.82), hairM=mat(style.hair??0x49372b,.95), bootM=mat(0x20272a);
+ const torso=mesh(new THREE.CapsuleGeometry(.34,.68,8,16),shirtM,0,1.22,0,g); torso.scale.set(1.08,1,.82);
+ mesh(new THREE.CylinderGeometry(.105,.12,.2,12),skinM,0,1.79,0,g);
+ for(const side of [-1,1]){
+  const shoulder=mesh(new THREE.SphereGeometry(.19,16,12),shirtM,side*.34,1.52,0,g); shoulder.scale.set(1,.9,.95);
+  const arm=mesh(new THREE.CapsuleGeometry(.105,.52,7,12),shirtM,side*.43,1.16,.015,g); arm.rotation.z=side*-.06;
+  mesh(new THREE.SphereGeometry(.085,12,10),skinM,side*.44,.83,.025,g);
+  mesh(new THREE.CapsuleGeometry(.145,.62,8,12),pantsM,side*.18,.47,0,g);
+  mesh(new THREE.BoxGeometry(.27,.15,.42),bootM,side*.18,.09,.1,g);
+ }
+ const head=mesh(new THREE.SphereGeometry(.255,24,20),skinM,0,2.06,.02,g); head.scale.set(.88,1.15,.9);
+ const jaw=mesh(new THREE.SphereGeometry(.19,20,16),skinM,0,1.94,.075,g); jaw.scale.set(.9,.62,.8);
+ for(const side of [-1,1]){
+  mesh(new THREE.SphereGeometry(.06,12,10),skinM,side*.25,2.06,.015,g).scale.set(.55,1,.65);
+  mesh(new THREE.SphereGeometry(.039,12,10),mat(0xe8e5df),side*.105,2.105,.235,g).scale.set(1,.72,.4);
+  mesh(new THREE.SphereGeometry(.018,10,8),mat(0x52636b),side*.105,2.105,.253,g);
+  const brow=mesh(new THREE.CapsuleGeometry(.018,.09,4,8),hairM,side*.105,2.17,.238,g); brow.rotation.z=side*-.08;
+ }
+ mesh(new THREE.ConeGeometry(.045,.13,8),skinM,0,2.035,.27,g).rotation.x=Math.PI/2;
+ mesh(new THREE.BoxGeometry(.09,.016,.018),mat(0x704e45),0,1.96,.238,g);
+ const cap=mesh(new THREE.SphereGeometry(.265,20,16,0,Math.PI*2,0,Math.PI*.56),hairM,0,2.17,.005,g); cap.scale.set(1,.9,1);
+ for(let i=0;i<5;i++){const lock=mesh(new THREE.SphereGeometry(.075,10,8),hairM,-.15+i*.075,2.34+Math.sin(i*.7)*.02,.02,g);lock.scale.set(.8,.48,1.1);}
+ if(style.stubble){const beard=mesh(new THREE.SphereGeometry(.205,16,12,0,Math.PI*2,.9,.8),mat(style.beard??0x554338),0,1.94,.035,g);beard.scale.set(1,.62,1);}
+ if(style.backpack){mesh(new THREE.BoxGeometry(.46,.56,.22),mat(0x303d39),0,1.4,-.29,g);mesh(new THREE.BoxGeometry(.5,.08,.23),mat(0x53604e),0,1.67,-.29,g);}
+ return g;
+}
+const player=person(0x405c6a,0x343d3c,0xb98b6d,{hair:0x98734e,stubble:true,beard:0x745b43,backpack:true});player.position.set(0,0,39);scene.add(player);
+const mira=person(0x527c69,0x303d3a,0xc18f72,{hair:0x30251f});mira.position.set(8,0,-8);scene.add(mira);
+const miraMarker=mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshBasicMaterial({color:0x73e3ff}),8,3,-8);
+ const theo=person(0x6b5140,0x30383a,0xb98263,{hair:0x30251f,stubble:true,beard:0x342820}); theo.position.set(-9,0,-8); scene.add(theo);
+ const silas=person(0x252d34,0x20272d,0xb98a70,{hair:0x211d1b,stubble:true,beard:0x211d1b}); silas.position.set(0,0,-43); scene.add(silas);
+ const adrian=person(0x202a32,0x252b30,0xc49a7d,{hair:0x554333}); adrian.position.set(55,0,8); scene.add(adrian);
+ const storyNPCs=[{model:theo,x:-9,z:-8,line:'Theo: I found a trace from the wreck. Voss has people watching the lighthouse.'},{model:silas,x:0,z:-43,line:'Silas: You should not be here. Mr. Voss wants the signal undisturbed.'},{model:adrian,x:55,z:8,line:'Adrian Voss: Your arrival changes the value of everything on this island.'}]; 
 const pickups=[];
 function pickup(x,z,type){const g=new THREE.Group();g.position.set(x,.7,z);scene.add(g);if(type==='medkit'){mesh(new THREE.BoxGeometry(.9,.55,.65),mat(0xd7e6df),0,0,0,g);mesh(new THREE.BoxGeometry(.22,.62,.08),mat(0x3ebc82),0,0,0.36,g);mesh(new THREE.BoxGeometry(.62,.2,.08),mat(0x3ebc82),0,0,.36,g);}else{mesh(new THREE.OctahedronGeometry(.52),new THREE.MeshStandardMaterial({color:0xffd477,emissive:0x8a5010,emissiveIntensity:.7}),0,0,0,g);mesh(new THREE.TorusGeometry(.7,.035,8,24),mat(0xffdc91),0,0,0,g).rotation.x=Math.PI/2;}pickups.push({g,type,taken:false});}
 pickup(-11,7,'clue');pickup(27,-4,'clue');pickup(-30,-15,'clue');pickup(4,27,'medkit');pickup(-8,-4,'medkit');pickup(37,19,'medkit');
 let health=100,kits=0,clues=0,yaw=0,pitch=-.12,started=false,drag=false,lastX=0,lastY=0;const keys={};let toastTime=0;
 function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.display='block';toastTime=3.5;}
 function hud(){document.querySelector('#health').textContent=health;document.querySelector('#kits').textContent=kits;document.querySelector('#clues').textContent=clues+' / 3';}
-function nearest(){let best=null,bd=3.5;for(const p of pickups){if(p.taken)continue;const d=Math.hypot(p.g.position.x-player.position.x,p.g.position.z-player.position.z);if(d<bd){best=p;bd=d;}}if(Math.hypot(mira.position.x-player.position.x,mira.position.z-player.position.z)<3.5)return {type:'mira'};return best;}
-function interact(){const n=nearest();if(!n){toast('Nothing close enough to interact with.');return;}if(n.type==='medkit'){n.taken=true;scene.remove(n.g);kits++;toast('Medkit collected. Press H to use it.');}else if(n.type==='clue'){n.taken=true;scene.remove(n.g);clues++;toast('Signal clue '+clues+' of 3 discovered. The markings point toward the lighthouse.');if(clues===3)document.querySelector('#objectiveText').textContent='All clues found. Return to Mira and ask about the signal.';}else{toast(clues===3?'Mira: These clues match the signal from your ship. Voss has been tracking it. We need to get to the lighthouse.':'Mira: You survived the crash. Find the three signal clues around the district. Then come back to me.');}}
+function nearest(){let best=null,bd=3.5;for(const p of pickups){if(p.taken)continue;const d=Math.hypot(p.g.position.x-player.position.x,p.g.position.z-player.position.z);if(d<bd){best=p;bd=d;}}if(Math.hypot(mira.position.x-player.position.x,mira.position.z-player.position.z)<3.5)return {type:'mira'};for(const npc of storyNPCs){if(Math.hypot(npc.x-player.position.x,npc.z-player.position.z)<3.5)return {type:'storyNpc',npc};}return best;}
+function interact(){const n=nearest();if(!n){toast('Nothing close enough to interact with.');return;}if(n.type==='medkit'){n.taken=true;scene.remove(n.g);kits++;toast('Medkit collected. Press H to use it.');}else if(n.type==='clue'){n.taken=true;scene.remove(n.g);clues++;toast('Signal clue '+clues+' of 3 discovered. The markings point toward the lighthouse.');if(clues===3)document.querySelector('#objectiveText').textContent='All clues found. Return to Mira and ask about the signal.';}else if(n.type==='storyNpc'){toast(n.npc.line);}else{toast(clues===3?'Mira: These clues match the signal from your ship. Voss has been tracking it. We need to get to the lighthouse.':'Mira: You survived the crash. Find the three signal clues around the district. Then come back to me.');}}
 function useKit(){if(kits&&health<100){kits--;health=Math.min(100,health+45);hud();toast('Medkit used. Health restored.');}else toast(kits?'Your health is already full.':'You have no medkits. Search the district.');}
 addEventListener('keydown',e=>{keys[e.code]=true;if(['KeyE','KeyH','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='KeyH'&&!e.repeat)useKit();});
 addEventListener('keyup',e=>keys[e.code]=false);
