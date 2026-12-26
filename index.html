@@ -169,6 +169,12 @@ loadPolyModel('old_tyre',[51,0,44],.78,Math.PI/2);
 loadPolyModel('old_tyre',[45,0,49],.78,Math.PI/2);
 loadPolyModel('old_military_crate',[40,0,38],1.35,-.4);
 loadPolyModel('old_military_crate',[42,0,40],1.35,.2);
+// Higher-detail architecture and vehicle asset pass (Poly Haven CC0).
+// Procedural buildings/cars remain as fallbacks while these glTF assets stream.
+loadPolyModel('modular_urban_apartments_facade',[-25,0,-33],24,Math.PI/2);
+loadPolyModel('modular_factory_facade',[27,0,-34],22,-Math.PI/2);
+loadPolyModel('covered_car',[43,0,43],5.2,-.55);
+
 // Rocks and tide-washed debris around the shore
  for(let i=0;i<75;i++){const a=i*.83,r=79+(i%4)*1.4;const rock=mesh(new THREE.DodecahedronGeometry(.45+(i%5)*.13,0),mat(i%2?0x646b68:0x827d70,.98),Math.cos(a)*r,.12,Math.sin(a)*r);rock.scale.set(1.4,.7,1);}
 
