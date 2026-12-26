@@ -44,21 +44,100 @@ for(let z=-47;z<53;z+=8){mesh(new THREE.PlaneGeometry(.18,3),mat(0xb9b8a0),0,.04
 const colliders=[];
 function building(x,z,w,d,h,wall,roof){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- mesh(new THREE.BoxGeometry(w,h,d),mat(wall),0,h/2,0,g);
- const roofMesh=mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,2.8,4),mat(roof),0,h+1.25,0,g);roofMesh.rotation.y=Math.PI/4;
- mesh(new THREE.BoxGeometry(w*.22,h*.55,.18),mats.wood,0,h*.28,d/2+.1,g);
- for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.8){for(let yy=2.5;yy<h-1;yy+=3.1){const win=mesh(new THREE.BoxGeometry(1.05,1.35,.09),mats.glass,xx,yy,d/2+.07,g);}}
- mesh(new THREE.BoxGeometry(w*.18,1.2,.12),mats.dark,0,.65,d/2+.12,g);
+ const plaster=mat(wall,.96), trim=mat(0xd0c6ae,.92), concrete=mat(0x777b78,.95), metal=mat(0x343c40,.65,.35);
+ mesh(new THREE.BoxGeometry(w,h,d),plaster,0,h/2,0,g);
+ // concrete plinth, corner trim and roof fascia
+ mesh(new THREE.BoxGeometry(w+.25,.42,d+.25),concrete,0,.22,0,g);
+ for(const side of [-1,1]) mesh(new THREE.BoxGeometry(.16,h,d+.12),trim,side*(w/2-.12),h/2,.02,g);
+ const roofMesh=mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,2.8,4),mat(roof,.94),0,h+1.25,0,g);roofMesh.rotation.y=Math.PI/4;
+ mesh(new THREE.BoxGeometry(w+.5,.22,d+.5),metal,0,h+.12,0,g);
+ // window recesses, frames, sills and warm interior glow
+ for(let xx=-w/2+1.35;xx<w/2-1;xx+=2.8){for(let yy=2.5;yy<h-1;yy+=3.1){
+  mesh(new THREE.BoxGeometry(1.28,1.58,.13),metal,xx,yy,d/2+.105,g);
+  mesh(new THREE.BoxGeometry(1.05,1.35,.045),mats.glass,xx,yy,d/2+.19,g);
+  mesh(new THREE.BoxGeometry(1.15,.09,.18),trim,xx,yy-.76,d/2+.2,g);
+  mesh(new THREE.BoxGeometry(.07,1.34,.06),trim,xx,yy,d/2+.22,g);
+  mesh(new THREE.BoxGeometry(.06,1.34,.06),trim,xx,yy,d/2+.22,g);
+ }}
+ // entrance, lintel, steps and drainpipes
+ mesh(new THREE.BoxGeometry(w*.18,1.2,.14),mats.dark,0,.65,d/2+.17,g);
+ mesh(new THREE.BoxGeometry(w*.23,.12,.22),trim,0,1.29,d/2+.2,g);
+ mesh(new THREE.BoxGeometry(w*.27,.16,.65),concrete,0,.08,d/2+.38,g);
+ for(const side of [-1,1])mesh(new THREE.CylinderGeometry(.045,.045,h,8),metal,side*(w/2-.24),h/2,d/2+.25,g);
  colliders.push({x,z,w,d});
 }
 building(-19,-25,15,13,16,0x7d8580,0x46545a);building(19,-27,16,14,20,0xb17e62,0x39484e);
 building(-35,1,13,15,13,0x87918a,0x5a4a43);building(35,2,17,14,17,0x687c80,0x37464c);
 building(-19,29,15,13,14,0xb09a78,0x454f4c);building(20,31,14,16,18,0x798a8a,0x47504e);
 building(-48,-23,10,12,11,0x9c876e,0x46545a);building(48,-20,12,13,14,0x7b8580,0x4c5554);
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.CylinderGeometry(.22*s,.35*s,2.3*s,7),mats.wood,0,1.1*s,0,g);for(let i=0;i<3;i++){const crown=mesh(new THREE.IcosahedronGeometry(1.2*s-i*.13,1),mats.leaf,0,2.3*s+i*.55*s,0,g);crown.scale.set(1.1,.95,1.05);} }
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=mat(0x584637,.98),leafA=mat(0x263f32,.98),leafB=mat(0x3b5940,.98);mesh(new THREE.CylinderGeometry(.16*s,.32*s,2.5*s,10),trunk,0,1.2*s,0,g);for(let i=0;i<5;i++){const crown=mesh(new THREE.IcosahedronGeometry((.78+(i%2)*.16)*s,2),i%2?leafA:leafB,(Math.sin(i*2.1)*.22)*s,(2.25+i*.34)*s,(Math.cos(i*1.7)*.2)*s,g);crown.scale.set(1,.92,.95);}for(let i=0;i<4;i++){const branch=mesh(new THREE.CylinderGeometry(.045*s,.09*s,.8*s,7),trunk,Math.cos(i*Math.PI/2)*.38*s,1.8*s,Math.sin(i*Math.PI/2)*.38*s,g);branch.rotation.z=Math.cos(i*Math.PI/2)*-.65;branch.rotation.x=Math.sin(i*Math.PI/2)*.65;}}
 for(let i=0;i<36;i++){const a=i*2.399,r=49+(i%5)*4;tree(Math.cos(a)*r,Math.sin(a)*r,.7+(i%4)*.12);}
 function lampPost(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.CylinderGeometry(.09,.13,4,8),mats.dark,0,2,0,g);mesh(new THREE.BoxGeometry(.8,.18,.8),mats.dark,0,4,0,g);const light=new THREE.PointLight(0xffd49a,13,13);light.position.set(0,3.7,0);g.add(light);mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:0xffdba8}),0,3.7,0,g);}
 for(const [x,z] of [[-8,12],[8,12],[-8,-16],[8,-16],[-34,-8],[34,-8]])lampPost(x,z);
+ // Town details: pavements, curbs, drains, road markings and street furniture
+ const curbMat=mat(0x858987,.95),paint=mat(0xc8c4ae,.85),rust=mat(0x574b3e,.95),signMat=mat(0x263c43,.7);
+ for(const side of [-1,1]){
+  mesh(new THREE.BoxGeometry(.75,.22,112),curbMat,side*7.35,.11,4);
+  mesh(new THREE.BoxGeometry(2.2,.12,82),mat(0x777b75,.98),side*9.1,.06,4);
+ }
+ for(let z=-49;z<55;z+=10){
+  mesh(new THREE.BoxGeometry(.16,.025,3.8),paint,0,.06,z);
+  for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.12,.035,1.2),rust,side*6.2,.07,z);}
+ }
+ function streetSign(x,z,label){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  mesh(new THREE.CylinderGeometry(.055,.075,2.8,10),mats.dark,0,1.4,0,g);
+  mesh(new THREE.BoxGeometry(1.6,.48,.09),signMat,0,2.65,0,g);
+  mesh(new THREE.BoxGeometry(1.42,.31,.02),mat(0x9eb7b2,.8),0,2.65,.055,g);
+ }
+ streetSign(-7,-12,'COAST ROAD'); streetSign(7,20,'HARBOUR');
+ function bench(x,z,rot=0){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(1.7,.12,.16),mat(i%2?0x76563e:0x604832),0,.55+i*.15,0,g);
+  for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.12,.58,.55),metal,side*.68,.3,0,g);mesh(new THREE.BoxGeometry(.12,.55,.12),metal,side*.68,.28,-.2,g);}
+ }
+ bench(-8,8,.2);bench(9,-19,-.3);bench(31,10,Math.PI/2);
+ function bin(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.CylinderGeometry(.34,.29,.85,12),mat(0x3d5752,.8,.25),0,.43,0,g);mesh(new THREE.CylinderGeometry(.37,.37,.09,12),metal,0,.88,0,g);}
+ bin(-7,5);bin(10,-18);bin(34,9);
+ // utility poles and sagging cables
+ for(const [x,z] of [[-14,-5],[14,-5],[-14,26],[14,26]]){
+  const pole=new THREE.Group();pole.position.set(x,0,z);scene.add(pole);
+  mesh(new THREE.CylinderGeometry(.13,.18,7,9),mat(0x574d3f),0,3.5,0,pole);
+  mesh(new THREE.BoxGeometry(1.35,.12,.14),metal,0,6.7,0,pole);
+  for(const dx of [-.5,.5])mesh(new THREE.CylinderGeometry(.045,.045,.45,8),mat(0x282e31),dx,6.95,0,pole);
+ }
+ // Parked vehicles with tyres, glass, lights, mirrors and bumpers
+ function vehicle(x,z,color,rot=0,damaged=false){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  const body=mat(color,.48,.22),glass= new THREE.MeshStandardMaterial({color:0x243b45,roughness:.2,metalness:.35}),rubber=mat(0x171a1c,.96),chrome=mat(0x9aa4a4,.32,.75),lamp=new THREE.MeshStandardMaterial({color:0xffe7b5,emissive:0xffb85a,emissiveIntensity:.8});
+  mesh(new THREE.BoxGeometry(2.05,.72,4.2),body,0,.88,0,g);
+  mesh(new THREE.BoxGeometry(1.72,.8,2.05),body,0,1.55,-.35,g);
+  mesh(new THREE.BoxGeometry(1.58,.62,1.82),glass,0,1.58,-.35,g);
+  mesh(new THREE.BoxGeometry(2.1,.18,.16),chrome,0,.57,2.08,g);
+  mesh(new THREE.BoxGeometry(2.1,.18,.16),chrome,0,.57,-2.08,g);
+  for(const side of [-1,1])for(const zz of [-1.35,1.35]){
+   const tire=mesh(new THREE.CylinderGeometry(.39,.39,.22,20),rubber,side*1.03,.47,zz,g);tire.rotation.z=Math.PI/2;
+   const hub=mesh(new THREE.CylinderGeometry(.19,.19,.235,16),chrome,side*1.03,.47,zz,g);hub.rotation.z=Math.PI/2;
+   mesh(new THREE.BoxGeometry(.08,.12,.5),chrome,side*1.04,1.12,zz,g);
+  }
+  for(const side of [-1,1]){
+   mesh(new THREE.BoxGeometry(.34,.2,.08),lamp,side*.68,.99,2.13,g);
+   mesh(new THREE.BoxGeometry(.34,.2,.08),mat(0x8d2520),side*.68,.99,-2.13,g);
+   mesh(new THREE.BoxGeometry(.22,.16,.28),body,side*1.1,1.35,.45,g);
+  }
+  if(damaged){
+   mesh(new THREE.BoxGeometry(.75,.08,.48),mat(0x4c4e4a),-.38,1.98,-.5,g).rotation.z=.24;
+   mesh(new THREE.BoxGeometry(.55,.05,.3),mat(0x59605c),.45,1.94,.3,g).rotation.x=.3;
+  }
+  return g;
+ }
+ vehicle(-4,18,0x52636a,.08,false);
+ vehicle(4,-24,0x7b4b36,-.12,false);
+ vehicle(-39,12,0x3b5551,Math.PI/2,false);
+ vehicle(51,42,0x5b5b55,-.65,true);
+ // Rocks and tide-washed debris around the shore
+ for(let i=0;i<75;i++){const a=i*.83,r=79+(i%4)*1.4;const rock=mesh(new THREE.DodecahedronGeometry(.45+(i%5)*.13,0),mat(i%2?0x646b68:0x827d70,.98),Math.cos(a)*r,.12,Math.sin(a)*r);rock.scale.set(1.4,.7,1);}
+
 // lighthouse
 const tower=new THREE.Group();tower.position.set(-3,0,-58);scene.add(tower);mesh(new THREE.CylinderGeometry(2.2,3.1,20,16),mat(0xd2c9ad),0,10,0,tower);mesh(new THREE.CylinderGeometry(2.7,2.7,1,16),mats.dark,0,20.2,0,tower);mesh(new THREE.CylinderGeometry(2,2,2.5,16),mats.glass,0,21.7,0,tower);mesh(new THREE.ConeGeometry(2.6,2,16),mat(0x354a53),0,24,0,tower);const beacon=new THREE.PointLight(0xffe0a5,75,65);beacon.position.set(-3,22,-58);scene.add(beacon);
 // crashed ship silhouette near beach
