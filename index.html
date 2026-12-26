@@ -59,6 +59,7 @@ function loadPolyModel(id, position, targetSize, rotation=0) {
 }
 
 const mats={grass:mat(0x586f58),earth:mat(0x746b58),road:mat(0x303d43),stone:mat(0x727d7e),dark:mat(0x253943),roof:mat(0x39464a),wood:mat(0x755a43),glass:new THREE.MeshStandardMaterial({color:0x9ed7e2,emissive:0x34798c,emissiveIntensity:.35,roughness:.25}),leaf:mat(0x344e40),sand:mat(0xb2a07a)};
+const metal=mat(0x343c40,.65,.35);
 function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const island=mesh(new THREE.CylinderGeometry(88,94,5,96),mats.grass,0,-2.7,0);const earth=mesh(new THREE.CylinderGeometry(90,96,2,96),mats.earth,0,-5.2,0);
 const sea=mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshStandardMaterial({color:0x17465b,roughness:.24,metalness:.25}),0,-.3,0);sea.rotation.x=-Math.PI/2;
@@ -119,7 +120,7 @@ for(const [x,z] of [[-8,12],[8,12],[-8,-16],[8,-16],[-34,-8],[34,-8]])lampPost(x
  function bench(x,z,rot=0){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(1.7,.12,.16),mat(i%2?0x76563e:0x604832),0,.55+i*.15,0,g);
-  for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.12,.58,.55),metal,side*.68,.3,0,g);mesh(new THREE.BoxGeometry(.12,.55,.12),metal,side*.68,.28,-.2,g);}
+  for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.12,.58,.55),mat(0x343c40,.65,.35),side*.68,.3,0,g);mesh(new THREE.BoxGeometry(.12,.55,.12),mat(0x343c40,.65,.35),side*.68,.28,-.2,g);}
  }
  bench(-8,8,.2);bench(9,-19,-.3);bench(31,10,Math.PI/2);
  function bin(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.CylinderGeometry(.34,.29,.85,12),mat(0x3d5752,.8,.25),0,.43,0,g);mesh(new THREE.CylinderGeometry(.37,.37,.09,12),metal,0,.88,0,g);}
