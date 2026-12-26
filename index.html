@@ -39,7 +39,7 @@ const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,met
 // playable scene starts immediately while higher-detail assets stream in.
 const gltfLoader=new GLTFLoader();
 const assetCredit=document.createElement('div');
-assetCredit.textContent='3D assets: Poly Haven (CC0)';
+assetCredit.textContent='3D assets: Poly Haven + Mint (CC0)';
 assetCredit.style.cssText='position:fixed;bottom:8px;right:10px;color:#d8e5e8aa;font:10px system-ui;pointer-events:none;text-shadow:0 1px 3px #000';
 document.body.appendChild(assetCredit);
 function loadPolyModel(id, position, targetSize, rotation=0) {
@@ -221,6 +221,29 @@ const miraMarker=mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshBasicMateri
  const theo=person(0x6b5140,0x30383a,0xb98263,{hair:0x30251f,stubble:true,beard:0x342820}); theo.position.set(-9,0,-8); scene.add(theo);
  const silas=person(0x252d34,0x20272d,0xb98a70,{hair:0x211d1b,stubble:true,beard:0x211d1b}); silas.position.set(0,0,-43); scene.add(silas);
  const adrian=person(0x202a32,0x252b30,0xc49a7d,{hair:0x554333}); adrian.position.set(55,0,8); scene.add(adrian);
+// Swap primitive placeholder people for real textured human GLBs when available.
+// Keep the procedural characters visible as a fallback if a model request fails.
+function loadHumanModel(url,target,height=1.82,rotation=Math.PI){
+ gltfLoader.load(url,gltf=>{
+  const model=gltf.scene;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  const initial=new THREE.Box3().setFromObject(model), size=initial.getSize(new THREE.Vector3());
+  if(!size.y){console.warn('Empty human model:',url);return;}
+  model.scale.setScalar(height/size.y);
+  model.rotation.y=rotation;
+  const bounds=new THREE.Box3().setFromObject(model), center=bounds.getCenter(new THREE.Vector3());
+  model.position.set(-center.x,-bounds.min.y,-center.z);
+  target.children.forEach(child=>child.visible=false);
+  target.add(model);
+  console.info('Loaded realistic human:',url);
+ },undefined,error=>console.warn('Human model unavailable; using fallback:',url,error));
+}
+loadHumanModel('https://mint.gg/free-3d-models/download/realistic-man.glb',player,1.82,Math.PI);
+loadHumanModel('https://mint.gg/free-3d-models/download/realistic-female-character.glb',mira,1.72,Math.PI);
+loadHumanModel('https://mint.gg/free-3d-models/download/realistic-male-character.glb',theo,1.82,Math.PI);
+loadHumanModel('https://mint.gg/free-3d-models/download/realistic-old-man.glb',silas,1.78,Math.PI);
+loadHumanModel('https://mint.gg/free-3d-models/download/realistic-male-character.glb',adrian,1.82,Math.PI);
+
  const storyNPCs=[{model:theo,x:-9,z:-8,line:'Theo: I found a trace from the wreck. Voss has people watching the lighthouse.'},{model:silas,x:0,z:-43,line:'Silas: You should not be here. Mr. Voss wants the signal undisturbed.'},{model:adrian,x:55,z:8,line:'Adrian Voss: Your arrival changes the value of everything on this island.'}]; 
 const pickups=[];
 function pickup(x,z,type){const g=new THREE.Group();g.position.set(x,.7,z);scene.add(g);if(type==='medkit'){mesh(new THREE.BoxGeometry(.9,.55,.65),mat(0xd7e6df),0,0,0,g);mesh(new THREE.BoxGeometry(.22,.62,.08),mat(0x3ebc82),0,0,0.36,g);mesh(new THREE.BoxGeometry(.62,.2,.08),mat(0x3ebc82),0,0,.36,g);}else{mesh(new THREE.OctahedronGeometry(.52),new THREE.MeshStandardMaterial({color:0xffd477,emissive:0x8a5010,emissiveIntensity:.7}),0,0,0,g);mesh(new THREE.TorusGeometry(.7,.035,8,24),mat(0xffdc91),0,0,0,g).rotation.x=Math.PI/2;}pickups.push({g,type,taken:false});}
