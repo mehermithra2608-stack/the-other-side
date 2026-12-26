@@ -281,7 +281,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(['KeyE','KeyH','Space','Arro
 addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('pointerdown',e=>{if(started&&e.button===0){drag=true;lastX=e.clientX;lastY=e.clientY;}});addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);
 addEventListener('mousemove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.65,Math.min(.45,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;}});
-document.querySelector('#enter').addEventListener('click',()=>{started=true;window.__gameStarted=true;toast('Explore the district. Mira is waiting near the central road.');renderer.domElement.focus();});
+document.querySelector('#enter').addEventListener('click',()=>{started=true;window.__gameStarted=true;document.querySelector('#start').style.display='none';toast('Explore the district. Mira is waiting near the central road.');renderer.domElement.focus();});
 function blocked(x,z){return colliders.some(c=>Math.abs(x-c.x)<c.w/2+.65&&Math.abs(z-c.z)<c.d/2+.65);}
 const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
 let playerMoving=false;
